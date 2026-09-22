@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+train/
+*.pth
+*.pt
+*.ckpt
+*.npz
+data/
+weights/
+outputs/
+.env
+.env.*
+*.log
