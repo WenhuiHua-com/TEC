@@ -86,14 +86,12 @@ def recover_apir(model, erased_indices, num_erased, num_iter=5,
     log_q = torch.where(received.unsqueeze(-1), log_q_received, log_q)
 
     for step in range(int(num_iter)):
-        last = step == int(num_iter) - 1
-
         # Context fraction: 0, 40%, 60%, 80%, 100% for T=5.  It is selected
         # from q but is never removed from the decoder prediction mask.
+        # Round 1 has no previous prediction, including when T=1.
+        # For T>1 the final ratio is already 1, so all positions are eligible.
         ratio = float(step + 1) / float(num_iter)
         n_ctx = 0 if step == 0 else int(math.ceil(num_erased * ratio))
-        if last:
-            n_ctx = num_erased
         n_ctx = max(0, min(n_ctx, num_erased))
 
         log_q_max, provisional_ids = log_q.max(dim=-1)
