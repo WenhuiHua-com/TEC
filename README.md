@@ -57,14 +57,18 @@ Three source rates, with and without DA, compared with BPG and learned compressi
 
 ## Checkpoints
 
-Download a matched set from [Google Drive](https://drive.google.com/drive/folders/1UmOHvqfe3PFR9Ef1eBnTdRfJkUJeZgDv) (owner access currently required).
+Download all three files for the same stage (Google Drive access required).
 
-| Model | Files | Use |
+| Stage | Component | Download |
 |:--|:--|:--|
-| **Stage-wise** | `dgdr16_stagewise.pth`<br>`etr16_stagewise.pth`<br>`pair16_stagewise.json` | Initialize joint training or test the stage-wise model |
-| **Joint** | `tokenizer.pth`<br>`etr.pth`<br>`pair.json` | Test the jointly optimized model |
+| Stage-wise | DGDR tokenizer | [dgdr16_stagewise.pth](https://drive.google.com/file/d/17rAo2Sz5cklVRbBqljFOrCkuOOt8TIcy/view?usp=drive_link) |
+| Stage-wise | ETR | [etr16_stagewise.pth](https://drive.google.com/file/d/1YY_CtsxJbJAZmbWJN5rKeBNifMENep-z/view?usp=drive_link) |
+| Stage-wise | Pair configuration | [pair16_stagewise.json](https://drive.google.com/file/d/1H0rYPlHQJqecojTjcKOi3iKqMuCCwOlu/view?usp=drive_link) |
+| Joint | DGDR tokenizer | [tokenizer.pth](https://drive.google.com/file/d/1fdkdQ0IaIJcnbJlu8fARJh1gDhWlzhpT/view?usp=drive_link) |
+| Joint | ETR | [etr.pth](https://drive.google.com/file/d/1ic0NJVD9mDJTGRmtUBMZkPtgkdGF89iC/view?usp=drive_link) |
+| Joint | Pair configuration | [pair.json](https://drive.google.com/file/d/1CD-jTapbTPzcjzKmQs58AZJ39ymxDbM4/view?usp=drive_link) |
 
-Both use **256 × 256 images**, **16 × 16 tokens** and a **1024-entry codebook**: **0.0390625 bpp** index payload. Keep each row's three files together.
+Both use **256 × 256 images**, **16 × 16 tokens** and a **1024-entry codebook**: **0.0390625 bpp** index payload. Keep files from the same stage together.
 
 ## Quick start
 
@@ -92,8 +96,7 @@ python -m test.evaluate \
 python -m test.metrics --run path/to/results
 ~~~
 
-**Output:** reconstructed images, per-image `metrics.csv` and mean scores in `summary.json`.
-The full run produces **192 reconstructions** and reports LPIPS, DISTS, CLIP-I, MS-SSIM and PSNR.
+**Output:** 192 reconstructed images, per-image `metrics.csv` and mean scores in `summary.json` (**LPIPS ↓ / DISTS ↓ / CLIP-I ↑**).
 Add `--limit 1` for a quick check. To test stage-wise recovery, use the three stage-wise files from the table.
 
 <details>
@@ -145,7 +148,7 @@ Use `--max-steps 1` for a quick training check. A full run ends with `TRAINING_C
 - Add `--audit-only` to check gradients and train/test alignment before training.
 
 ~~~bash
-python -m unittest test.test_recovery test.test_training
+python -m unittest test.test_recovery test.test_training test.test_metrics
 ~~~
 
 </details>

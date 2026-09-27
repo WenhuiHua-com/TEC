@@ -1,4 +1,4 @@
-"""Compute five image metrics from the exact 8-bit PNG inference outputs."""
+"""Compute LPIPS, DISTS and CLIP-I from the exact 8-bit PNG inference outputs."""
 import argparse
 import csv
 import json
@@ -11,9 +11,8 @@ from torchvision.transforms.functional import to_tensor
 import lpips
 import pyiqa
 import clip
-from pytorch_msssim import ms_ssim
 
-NAMES = ("lpips", "dists", "clip_i_cosine", "ms_ssim", "psnr")
+NAMES = ("lpips", "dists", "clip_i_cosine")
 
 
 def main():
@@ -40,14 +39,12 @@ def main():
     def scores(ref, rec):
         features = semantic.encode_image(torch.cat((ref[1], rec[1]))).float()
         features = features / features.norm(dim=-1, keepdim=True)
-        mse = (ref[0] - rec[0]).square().mean()
         return dict(lpips=float(perceptual(ref[0] * 2 - 1, rec[0] * 2 - 1)),
                     dists=float(structure(rec[0], ref[0])),
-                    ms_ssim=float(ms_ssim(ref[0], rec[0], data_range=1.0, size_average=True)),
-                    psnr=float(-10 * torch.log10(mse)) if float(mse) > 0 else float("inf"),
                     clip_i_cosine=float((features[0] * features[1]).sum()))
 
-    rows = list(csv.DictReader((args.run / "records.csv").open()))
+    with (args.run / "records.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
     if not rows:
         raise ValueError("No reconstruction records")
     reference_cache = {}
@@ -62,7 +59,7 @@ def main():
             if index == 0:
                 identity = scores(ref, ref)
                 if not (abs(identity["lpips"]) < 1e-5 and abs(identity["dists"]) < 1e-5
-                        and abs(identity["ms_ssim"] - 1) < 1e-5 and abs(identity["clip_i_cosine"] - 1) < 1e-5):
+                        and abs(identity["clip_i_cosine"] - 1) < 1e-5):
                     raise RuntimeError("Metric identity check failed")
             values = scores(ref, read(args.run / row["reconstruction"]))
             if not all(math.isfinite(v) for v in values.values()):
