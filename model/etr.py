@@ -1,4 +1,4 @@
-# Inference subset adapted from MAGE (MIT); see THIRD_PARTY.md.
+# Adapted from MAGE (MIT); see THIRD_PARTY.md.
 from functools import partial
 
 import numpy as np
@@ -242,3 +242,36 @@ class ErasureTokenRecoveryTransformer(nn.Module):
             x = block(x)
         x = self.norm(x)
         return self.forward_decoder(x, token_drop_mask.float(), token_all_mask.float())
+
+    def predict_from_token_embeddings(self, token_embeddings, erasure_mask):
+        """Differentiable counterpart of the same masked-index inference path."""
+        bsz, seq_len, emb_dim = token_embeddings.shape
+        if erasure_mask.shape != (bsz, seq_len) or erasure_mask.dtype != torch.bool:
+            raise ValueError("Expected a matching boolean erasure mask")
+        counts = erasure_mask.sum(1)
+        if not torch.equal(counts, counts[:1].expand_as(counts)):
+            raise ValueError("Each batch item must have the same number of erased tokens")
+        class_ids = torch.full((bsz, 1), self.fake_class_label,
+                               dtype=torch.long, device=token_embeddings.device)
+        cls_embedding = self.token_emb.word_embeddings(class_ids)
+        mask_ids = torch.full((bsz, seq_len), self.mask_token_label,
+                              dtype=torch.long, device=token_embeddings.device)
+        mask_embeddings = self.token_emb.word_embeddings(mask_ids)
+        inputs = torch.where(erasure_mask[..., None], mask_embeddings, token_embeddings)
+        inputs = self.token_emb.forward_from_word_embeddings(torch.cat([cls_embedding, inputs], 1))
+        mask = torch.cat([torch.zeros(bsz, 1, device=inputs.device), erasure_mask.float()], 1)
+        x = inputs[(1 - mask).nonzero(as_tuple=True)].reshape(bsz, -1, emb_dim)
+        for block in self.blocks:
+            x = block(x)
+        return self.forward_decoder(self.norm(x), mask, mask)
+
+    def sample_erasure_mask(self, batch_size, seq_len, device):
+        # Training protocol: one shared rate per batch, exact ceil(N * pe) erasures.
+        drop_rate = float(np.random.choice([0.4, 0.6, 0.8]))
+        num_dropped = int(np.ceil(seq_len * drop_rate))
+        while True:
+            noise = torch.rand(batch_size, seq_len, device=device)
+            sorted_noise, _ = torch.sort(noise, dim=1)
+            erased = noise <= sorted_noise[:, num_dropped - 1:num_dropped]
+            if erased.sum() == batch_size * num_dropped:
+                return erased

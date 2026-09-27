@@ -1,6 +1,7 @@
 """Native 16 x 16 DGDR tokenizer. No initialization checkpoint is required."""
 import torch
 from torch import nn
+import torch.nn.functional as F
 from .backbone import Encoder, Decoder
 
 
@@ -20,6 +21,27 @@ class DGDRTokenizer(nn.Module):
         self.decoder = Decoder(**config)
         self.embed = nn.Embedding(self.codebook_size, self.embed_dim)
         self.proj = nn.Conv2d(self.embed_dim, self.codebook_size, 1)
+
+    def differentiable_tokenize(self, images):
+        """Hard Gumbel codewords in the forward pass; soft surrogate gradients."""
+        logits = self.proj(self.encoder(images))
+        one_hot = F.gumbel_softmax(logits, tau=0.9, dim=1, hard=True)
+        quantized = torch.einsum("b n h w, n d -> b d h w", one_hot, self.embed.weight)
+        probs = F.softmax(logits, dim=1).mean(dim=(0, 2, 3))
+        cdp_raw = torch.sum(probs * torch.log(probs * self.codebook_size + 1e-10))
+        return {
+            "indices": one_hot.argmax(1).reshape(images.shape[0], -1),
+            "one_hot": one_hot.flatten(2).transpose(1, 2).contiguous(),
+            "token_latents": quantized.flatten(2).transpose(1, 2).contiguous(),
+            "cdp_raw": cdp_raw,
+        }
+
+    def decode_token_latents(self, token_latents):
+        # Training must not pass through the no_grad inference methods below.
+        if token_latents.shape[1:] != (self.token_count, self.embed_dim):
+            raise ValueError("Expected [B,256,256] codebook vectors")
+        z = token_latents.transpose(1, 2).reshape(-1, self.embed_dim, self.grid, self.grid)
+        return self.decoder(z.contiguous())
 
     @torch.no_grad()
     def encode_indices(self, images):
