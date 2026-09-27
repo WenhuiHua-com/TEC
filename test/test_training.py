@@ -10,7 +10,7 @@ from torch import nn
 import torch.nn.functional as F
 
 from model.etr import ErasureTokenRecoveryTransformer
-from model.load import verify_pair, sha256
+from model.load import RELEASES, verify_pair, sha256
 from model.tokenizer import DGDRTokenizer
 from train.joint import ImageList, export_pair, parameter_groups, parser
 from train.objective import forward_losses, recover_assignments
@@ -125,6 +125,19 @@ class TrainingTests(unittest.TestCase):
                 verify_pair(t, e, dict(legacy, image_size=512))
             with self.assertRaises(ValueError):
                 verify_pair(t, e, manifest)
+
+    def test_named_stagewise_and_joint_pairs_do_not_mix(self):
+        common = dict(format="robust_tokcom16_inference_v1", grid=16,
+                      codebook_size=1024, image_size=256)
+        for name in ("stagewise16_20260927", "joint16_20260927"):
+            pair = RELEASES[name]
+            manifest = dict(common, release_id=name)
+            with patch("model.load.sha256", side_effect=[pair["tokenizer"], pair["etr"]]):
+                verify_pair("tokenizer", "etr", manifest)
+            other = RELEASES["joint16_20260927" if name.startswith("stagewise") else "stagewise16_20260927"]
+            with patch("model.load.sha256", side_effect=[pair["tokenizer"], other["etr"]]):
+                with self.assertRaises(ValueError):
+                    verify_pair("tokenizer", "etr", manifest)
 
     def test_list_and_parser_contract(self):
         with tempfile.TemporaryDirectory() as tmp:

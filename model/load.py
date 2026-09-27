@@ -13,7 +13,11 @@ RELEASES = {
     "joint16_20260927": {
         "tokenizer": "c4bfe0b47ae2cdbbd1da33532f4583ade581e9378ad036d72e1436106bf56a5b",
         "etr": "2463af75fb4ab3f8015d9338d25d908c417c52f757eb0ed406e7d42fbea061b1",
-    }
+    },
+    "stagewise16_20260927": {
+        "tokenizer": "23b2007f180bcd0d7f156bdbeaef79c50ee5d63f3797a98d78be48dd17f96a2d",
+        "etr": "cad952fd7c27d48da78d567d5219b90a30bb6382d3c5b54412e101e407bad70e",
+    },
 }
 
 
