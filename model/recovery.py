@@ -1,4 +1,4 @@
-"""Locked classic CDIR and APIR inference rules. Batch size: one image."""
+"""Locked fixed-decision recovery and APIR inference rules. Batch size: one image."""
 import math
 import numpy as np
 import torch
@@ -45,7 +45,7 @@ def recover_apir(model, erased_indices, num_erased, num_iter=5,
     """Fixed-parameter APIR used to test a minimal paper formulation.
 
     The procedure retains the three mechanisms that distinguish APIR from
-    classic CDIR: soft beliefs over every initially erased position, provisional
+    fixed-decision recovery: soft beliefs over every initially erased position, provisional
     context that never becomes a fixed decoder decision, and one final MAP
     decision.  It deliberately removes AFEIR's adaptive temperature and
     stochastic exploration so that the whole rule is specified by fixed

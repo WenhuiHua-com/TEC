@@ -46,8 +46,7 @@ Three source rates, with and without DA, compared with BPG and learned compressi
 
 ![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
 
-<details>
-<summary>Additional token-recovery curves from the existing release</summary>
+### Iterative recovery policies
 
 <table>
   <tr>
@@ -56,9 +55,7 @@ Three source rates, with and without DA, compared with BPG and learned compressi
   </tr>
 </table>
 
-Classic CDIR and APIR on Kodak. Ours / VQ-DeepSC / Seb operate at **0.0391 / 0.6641 / 0.0508 bpp**, respectively.
-
-</details>
+Fixed-decision recovery versus APIR on Kodak, using matched jointly trained tokenizer–ETR pairs and five recovery iterations.
 
 ## Checkpoints
 
