@@ -1,8 +1,6 @@
 <div align="center">
 
-# ROBUST-TokCom
-
-**Robust image token communication over packet-erasure channels**
+# ROBUST-TokCom: Recovery-Guided Representation and Probabilistic Iterative Inference Over Erasure Channels
 
 [![Weights](https://img.shields.io/badge/Weights-Google_Drive-4285F4?style=flat-square)](https://drive.google.com/drive/folders/1UmOHvqfe3PFR9Ef1eBnTdRfJkUJeZgDv) [![Code](https://img.shields.io/badge/Code-PyTorch-EE4C2C?style=flat-square)](#quick-start) [![Training](https://img.shields.io/badge/Training-Joint_optimization-6554C0?style=flat-square)](#train)
 
@@ -24,18 +22,7 @@ ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to
 
 Kodak at 20%, 40% and 60% erasure. Scores below each image: **DISTS ↓ / CLIP-I ↑**.
 
-### Token recovery
-
-<table>
-  <tr>
-    <td width="50%" align="center"><b>DISTS ↓</b><br><img src="assets/fig11a.png" width="100%" alt="Recovery DISTS"></td>
-    <td width="50%" align="center"><b>CLIP-I ↑</b><br><img src="assets/fig11b.png" width="100%" alt="Recovery CLIP-I"></td>
-  </tr>
-</table>
-
-Classic CDIR and APIR on Kodak. Ours / VQ-DeepSC / Seb operate at **0.0391 / 0.6641 / 0.0508 bpp**, respectively.
-
-### Source reconstruction
+### Source reconstruction versus bpp
 
 <table>
   <tr><th width="50%">ImageNet</th><th width="50%">Kodak</th></tr>
@@ -54,6 +41,41 @@ Classic CDIR and APIR on Kodak. Ours / VQ-DeepSC / Seb operate at **0.0391 / 0.6
 </table>
 
 Three source rates, with and without DA, compared with BPG and learned compression.
+
+### Source robustness and iterative recovery
+
+The controlled comparison uses **STE, Gumbel, Gumbel+CDP and DGDR fine-tuned from the same pretrained model**. ImageNet evaluation uses **5,000 test images, five per class**, separate from the 5,000-image frequency-calibration set.
+
+Without ETR, DGDR has **3.40% / 4.05% lower mean DISTS** than STE on ImageNet / Kodak. The mean DISTS separation between high-frequency-first and low-frequency-first erasure is **80.84% / 72.25% narrower**. These averages cover the three nonzero erasure rates and are recorded in the [source robustness table](results/source_robustness_means.csv).
+
+With each tokenizer's matched **Stage-wise ETR**, five APIR iterations give the following relative high/low-frequency gaps at **60% erasure**:
+
+| Method | ΔCLIP-I (%) ↓ | ΔDISTS (%) ↓ |
+|:--|--:|--:|
+| STE | 15.71 | 98.89 |
+| Gumbel | 10.25 | 57.84 |
+| Gumbel+CDP | 10.07 | 56.46 |
+| DGDR | 10.54 | 58.75 |
+
+![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
+
+The entropy panel is unchanged. Recovery gaps use each method's own clean mean: **ΔCLIP-I = 100(C_high − C_low)/C₀**, **ΔDISTS = 100(D_low − D_high)/D₀**. Smaller gaps mean less sensitivity to erasure order, not necessarily better absolute quality. DGDR has the highest mean CLIP-I for both orders at all three tested erasure rates; its relative gaps are not the smallest.
+
+[Results, definitions and provenance](results/README.md) · [All five APIR rounds](results/apir_round_means.csv) · [Relative gaps](results/apir_relative_gaps.csv)
+
+<details>
+<summary>Additional token-recovery curves from the existing release</summary>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><b>DISTS ↓</b><br><img src="assets/fig11a.png" width="100%" alt="Recovery DISTS"></td>
+    <td width="50%" align="center"><b>CLIP-I ↑</b><br><img src="assets/fig11b.png" width="100%" alt="Recovery CLIP-I"></td>
+  </tr>
+</table>
+
+Classic CDIR and APIR on Kodak. Ours / VQ-DeepSC / Seb operate at **0.0391 / 0.6641 / 0.0508 bpp**, respectively.
+
+</details>
 
 ## Checkpoints
 

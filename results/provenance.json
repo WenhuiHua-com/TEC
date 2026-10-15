@@ -1,0 +1,174 @@
+{
+  "schema": "robust_tokcom_paper_results_v1",
+  "paper_title": "ROBUST-TokCom: Recovery-Guided Representation and Probabilistic Iterative Inference Over Erasure Channels",
+  "snapshot_date": "2026-10-15",
+  "update_kind": "Package accepted aggregate data and reuse an approved figure; no new inference, training or checkpoint replacement.",
+  "representation": {
+    "image_size": [
+      256,
+      256
+    ],
+    "color": "RGB",
+    "token_grid": [
+      16,
+      16
+    ],
+    "codebook_size": 1024,
+    "index_payload_bpp": 0.0390625
+  },
+  "datasets": {
+    "imagenet_test": {
+      "images": 5000,
+      "classes": 1000,
+      "images_per_class": 5
+    },
+    "calibration": {
+      "images": 5000,
+      "disjoint_from_imagenet_test": true
+    },
+    "kodak_test": {
+      "images": 24
+    },
+    "locked_manifest_sha256": "01130ce76e1b7e5d380243dc8ccb6682bbc0e450610fa2a90b205d3e226d675b"
+  },
+  "methods": {
+    "STE": {
+      "variant": "ste",
+      "tokenizer_checkpoint_sha256": "691adcf9411175ac8a36566e85029d9e767c016b6fb414881441db0f8c409efd",
+      "stagewise_checkpoint_sha256": "091fa1572e03570d3807087832dab6cb3d6ecabbc4112cac53b23f8ad7931960",
+      "optimizer_updates": 53362,
+      "skipped_amp_batches": 18
+    },
+    "Gumbel": {
+      "variant": "gumbel",
+      "tokenizer_checkpoint_sha256": "489d5490e3f4bf0a402def1dadc537247827cd563d30d9bb45941e5ecb3a84d3",
+      "stagewise_checkpoint_sha256": "e94af2da7220272acf167d7305cb3808e9d53d3036d8ac1e4e1247860db5dfce",
+      "optimizer_updates": 53362,
+      "skipped_amp_batches": 18
+    },
+    "Gumbel+CDP": {
+      "variant": "cdp",
+      "tokenizer_checkpoint_sha256": "bcbdca81c94e0a3907f790f19a3d590d8ebece3efa9925898a74535f09222b74",
+      "stagewise_checkpoint_sha256": "426cdd063e7f6d760a905b048b6aed74ea4ada5a22a76709aabd1c5dc49f030f",
+      "optimizer_updates": 53362,
+      "skipped_amp_batches": 18
+    },
+    "DGDR": {
+      "variant": "dgdr",
+      "tokenizer_checkpoint_sha256": "f01765a834b25b6b2a211bbc7e80f319e626261444894b51d8a2050559c9c0f1",
+      "stagewise_checkpoint_sha256": "11abe79471ffcd10c67b4d96d28bb719b7d2dbd8f1bb45ce58b0029765bce4ad",
+      "optimizer_updates": 53360,
+      "skipped_amp_batches": 20
+    }
+  },
+  "initialization": "Common-pretrained, equal-budget tokenizer fine-tuning; not random-initialization STE.",
+  "source_robustness": {
+    "experiment_id": "fig7_paired_full_20260925",
+    "status": "complete",
+    "datasets": [
+      "imagenet5000",
+      "kodak24"
+    ],
+    "orders": [
+      "high_first",
+      "low_first"
+    ],
+    "requested_rates": [
+      0,
+      0.2,
+      0.4,
+      0.6
+    ],
+    "recovery": "No ETR; calibration-frequency-weighted codebook-mean fill followed by direct decoding.",
+    "jobs": 8,
+    "per_image_records": 140672,
+    "summary_sha256": "7ca671ac5e212873e5a3b88b4000f635bf6d013c7e1ee446cb5f8fb482f657ad",
+    "runner_sha256": "9f78309789875df87cf0bdf2ec6cc65e18739601fd7c272598accf84f8b98698",
+    "mean_dists_definition": "Mean over both erasure orders and the three nonzero rates.",
+    "mean_envelope_width_definition": "Mean absolute high/low DISTS difference over the three nonzero rates."
+  },
+  "apir_recovery": {
+    "experiment_id": "activation_etr_controlled_imagenet5000_delta_eval_20261014T094500",
+    "stage": "stagewise",
+    "policy": "apir",
+    "rounds": 5,
+    "plotted_round": 5,
+    "orders": [
+      "high_first",
+      "low_first"
+    ],
+    "erasure_percent": [
+      20,
+      40,
+      60
+    ],
+    "frequency_ranking": "Each tokenizer uses its own calibration counts.",
+    "runner_sha256": "4e7e098a2c2c6c493f14ccb5f789210422a6df6d50e2bbc7290279fa7835bced",
+    "completed_acceptance": {
+      "schema": "imagenet5000_apir_delta_acceptance_v1",
+      "status": "passed",
+      "passed": 3620014,
+      "failed": 0,
+      "images_per_method": 5000,
+      "round_records": 600000,
+      "clean_records": 20000,
+      "id_rng_equivalence_checks": 24,
+      "sha256": "4e48c4d8db0530985b5504b40adc5e4466cb6b2e897a08d05b7d446132e19f98"
+    },
+    "descriptive_analysis": {
+      "status": "ANALYZED",
+      "passed": 129,
+      "failed": 0,
+      "round_mean_rows": 120,
+      "paired_final_rows": 60000,
+      "class_mean_rows": 12000,
+      "statistical_interpretation_coverage": "11/11",
+      "sha256": "6e0be5653639747f423f63bc962008f21ad08a3196e4b3296b6646d5f0cce5c1"
+    },
+    "normalization": {
+      "denominator": "Each method's own 5000-image clean mean; ratio of means, not mean of per-image ratios.",
+      "delta_clip_i_percent": "100*(C_high-C_low)/C0",
+      "delta_dists_percent": "100*(D_low-D_high)/D0",
+      "interpretation": "Low-first minus high-first relative degradation; smaller means less order sensitivity.",
+      "absolute_value_applied": false,
+      "raw_delta_summary_orientation": "High-first minus low-first for both raw metrics."
+    }
+  },
+  "overview": {
+    "file": "assets/imagenet5000_entropy_relative_gaps.png",
+    "entropy_panel": "Reused unchanged from the approved figure; no entropy re-estimation or redraw.",
+    "original_entropy_png_sha256": "21ae34e921068be81784d6bd5903f7062ab05827d1c888b49a0f505600698c8f",
+    "approved_plot_acceptance_sha256": "5a7caa31d0cfcac1ea8d9ab7b9995d1aca1f5df49075d4a28b115d534dd304f3"
+  },
+  "tables": {
+    "results/source_robustness_means.csv": {
+      "rows": 64,
+      "original_name": "Fig6_accepted_means.csv"
+    },
+    "results/apir_round_means.csv": {
+      "rows": 120,
+      "original_name": "round_means.csv"
+    },
+    "results/apir_clean_means.csv": {
+      "rows": 4,
+      "original_name": "clean_means.csv"
+    },
+    "results/apir_delta_summary.csv": {
+      "rows": 24,
+      "original_name": "delta_summary.csv"
+    },
+    "results/apir_relative_gaps.csv": {
+      "rows": 32,
+      "original_name": "positive_relative_gaps.csv"
+    }
+  },
+  "files": {
+    "results/source_robustness_means.csv": "3b068679b30a687949ae5ce9df5cfa0922dd696f553e45378953544c59da10ae",
+    "results/apir_round_means.csv": "f862baa42ec90ae9a4405734f9338e04b4b453e5f9d6b3a4b42f9f4d3be09736",
+    "results/apir_clean_means.csv": "897e47000a53b47a4efc9f338cd19c3809e1704489cc551d0cd3ec9b84d71221",
+    "results/apir_delta_summary.csv": "745cbd9752967128d55abc4f52b4186d4684da14af22fc7f4042bba91d2a20c6",
+    "results/apir_relative_gaps.csv": "a12d0a9d8bc223ff1998466226f5a5e4bfbeef698cf0f601566d813400d62599",
+    "assets/imagenet5000_entropy_relative_gaps.png": "7dcc0790f107d492cce4f11c207a90029e6ba7d690c00e837bc740045f423bfc"
+  },
+  "boundary": "Checks cover accepted recorded-metric aggregates and file identities, not independent GPU pixel recomputation or multi-seed statistical significance. Existing downloadable release pairs are unchanged and are not substituted for the controlled-comparison checkpoint identities above."
+}
