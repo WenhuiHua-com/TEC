@@ -42,26 +42,13 @@ Kodak at 20%, 40% and 60% erasure. Scores below each image: **DISTS ↓ / CLIP-I
 
 Three source rates, with and without DA, compared with BPG and learned compression.
 
-### Source robustness and iterative recovery
-
-The controlled comparison uses **STE, Gumbel, Gumbel+CDP and DGDR fine-tuned from the same pretrained model**. ImageNet evaluation uses **5,000 test images, five per class**, separate from the 5,000-image frequency-calibration set.
-
-Without ETR, DGDR has **3.40% / 4.05% lower mean DISTS** than STE on ImageNet / Kodak. The mean DISTS separation between high-frequency-first and low-frequency-first erasure is **80.84% / 72.25% narrower**. These averages cover the three nonzero erasure rates and are recorded in the [source robustness table](results/source_robustness_means.csv).
-
-With each tokenizer's matched **Stage-wise ETR**, five APIR iterations give the following relative high/low-frequency gaps at **60% erasure**:
-
-| Method | ΔCLIP-I (%) ↓ | ΔDISTS (%) ↓ |
-|:--|--:|--:|
-| STE | 15.71 | 98.89 |
-| Gumbel | 10.25 | 57.84 |
-| Gumbel+CDP | 10.07 | 56.46 |
-| DGDR | 10.54 | 58.75 |
+### Semantic representation and iterative recovery
 
 ![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
 
-The entropy panel is unchanged. Recovery gaps use each method's own clean mean: **ΔCLIP-I = 100(C_high − C_low)/C₀**, **ΔDISTS = 100(D_low − D_high)/D₀**. Smaller gaps mean less sensitivity to erasure order, not necessarily better absolute quality. DGDR has the highest mean CLIP-I for both orders at all three tested erasure rates; its relative gaps are not the smallest.
+ImageNet5000 comparison of **STE, Gumbel, Gumbel+CDP and DGDR fine-tuned from the same pretrained model**, each with its matched **Stage-wise ETR** after five APIR iterations. The entropy panel is unchanged.
 
-[Results, definitions and provenance](results/README.md) · [All five APIR rounds](results/apir_round_means.csv) · [Relative gaps](results/apir_relative_gaps.csv)
+Recovery gaps use each method's own clean mean: **ΔCLIP-I = 100(C_high − C_low)/C₀**, **ΔDISTS = 100(D_low − D_high)/D₀**. Smaller gaps mean less sensitivity to erasure order, not necessarily better absolute quality.
 
 <details>
 <summary>Additional token-recovery curves from the existing release</summary>

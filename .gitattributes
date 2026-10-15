@@ -1,2 +1,0 @@
-# Preserve accepted CSV bytes and recognize their original CRLF line endings.
-results/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

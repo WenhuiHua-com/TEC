@@ -8,6 +8,7 @@ __pycache__/
 data/
 weights/
 outputs/
+results/
 .env
 .env.*
 *.log
