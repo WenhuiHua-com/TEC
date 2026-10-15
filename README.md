@@ -46,10 +46,6 @@ Three source rates, with and without DA, compared with BPG and learned compressi
 
 ![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
 
-ImageNet5000 comparison of **STE, Gumbel, Gumbel+CDP and DGDR fine-tuned from the same pretrained model**, each with its matched **Stage-wise ETR** after five APIR iterations. The entropy panel is unchanged.
-
-Recovery gaps use each method's own clean mean: **ΔCLIP-I = 100(C_high − C_low)/C₀**, **ΔDISTS = 100(D_low − D_high)/D₀**. Smaller gaps mean less sensitivity to erasure order, not necessarily better absolute quality.
-
 <details>
 <summary>Additional token-recovery curves from the existing release</summary>
 
