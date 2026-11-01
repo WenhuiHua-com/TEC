@@ -1,22 +1,3 @@
-# Third-party acknowledgements
-
-The Transformer and convolutional codec implementation is adapted from
-[MAGE](https://github.com/LTH14/mage), Copyright (c) 2022 Tianhong Li,
-distributed under the MIT license reproduced below.
-The released subset removes training entry points and external initialization
-dependencies; parameter names and inference operations are retained for parity.
-
-The image codec follows the [VQGAN/taming-transformers](https://github.com/CompVis/taming-transformers)
-lineage of Patrick Esser, Robin Rombach and Björn Ommer (CVPR 2021).
-The bundled backbone is the MAGE-derived variant used by our checkpoints,
-not a claim that unmodified upstream VQGAN weights are interchangeable.
-Both upstream notices are retained below, together with the original backbone header.
-The ETR feed-forward layer
-implements the same Linear–GELU–Linear inference sequence used by timm.
-
-Third-party checkpoints and evaluation backbones retain their own terms.
-No third-party or ROBUST-TokCom model weights are committed to this repository.
-
 ## MAGE license
 
 MIT License
