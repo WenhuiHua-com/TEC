@@ -159,6 +159,5 @@ python -m unittest test.test_recovery test.test_training test.test_metrics
 
 The code is implemented based on [VQGAN](https://github.com/CompVis/taming-transformers)
 and [MAGE](https://github.com/LTH14/mage). We thank the contributors for their great work!
-See [THIRD_PARTY.md](THIRD_PARTY.md) for attribution and licenses.
 
 If you find this project useful, please give it a star. Thank you!
