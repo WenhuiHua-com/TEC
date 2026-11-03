@@ -12,15 +12,9 @@
 
 ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to reconstruct images from partially received tokens.
 
-![ROBUST-TokCom architecture](assets/fig3.jpeg)
+![ROBUST-TokCom architecture](assets/fig3.png)
 
 ## Results
-
-### Image reconstruction
-
-![Kodak reconstruction comparison](assets/fig10.png)
-
-Kodak at 20%, 40% and 60% erasure. Scores below each image: **DISTS ↓ / CLIP-I ↑**.
 
 ### Source reconstruction versus bpp
 
@@ -46,6 +40,21 @@ Three source rates, with and without DA, compared with BPG and learned compressi
 
 ![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
 
+### Recovery performance
+
+<table>
+  <tr>
+    <td width="50%" align="center"><b>DISTS ↓</b><br><img src="assets/fig9a.png" width="100%" alt="Kodak recovery DISTS by configuration"></td>
+    <td width="50%" align="center"><b>CLIP-I ↑</b><br><img src="assets/fig9b.png" width="100%" alt="Kodak recovery CLIP-I by configuration"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/fig9c.png" width="100%" alt="DISTS versus ETR iterations"></td>
+    <td align="center"><img src="assets/fig9d.png" width="100%" alt="CLIP-I versus ETR iterations"></td>
+  </tr>
+</table>
+
+Top: **w/o ETR**, **ETR (frozen tokenizer)** and **ETR (joint fine-tuning)** on Kodak; both ETR configurations use five-round fixed-decision recovery. Bottom: 1, 3 and 5 recovery iterations for the same Ours model jointly fine-tuned with mixed erasure rates, evaluated independently on Kodak and ImageNet at 20%, 40% and 60% erasure rates with matched initial masks.
+
 ### Iterative recovery policies
 
 <table>
@@ -55,7 +64,7 @@ Three source rates, with and without DA, compared with BPG and learned compressi
   </tr>
 </table>
 
-Fixed-decision recovery versus APIR on Kodak, using matched jointly trained tokenizer–ETR pairs and five recovery iterations.
+Fixed-decision recovery versus APIR on Kodak, using matched jointly fine-tuned tokenizer–ETR pairs and five recovery iterations.
 
 ## Checkpoints
 
