@@ -1,6 +1,6 @@
 <div align="center">
 
-# ROBUST-TokCom: Recovery-Guided Representation and Probabilistic Iterative Inference Over Erasure Channels
+# ROBUST-TokCom: Recovery-Guided Image Token Coding over Packet Erasure Channels
 
 [![Weights](https://img.shields.io/badge/Weights-Google_Drive-4285F4?style=flat-square)](https://drive.google.com/drive/folders/1UmOHvqfe3PFR9Ef1eBnTdRfJkUJeZgDv) [![Code](https://img.shields.io/badge/Code-PyTorch-EE4C2C?style=flat-square)](#quick-start) [![Training](https://img.shields.io/badge/Training-Joint_optimization-6554C0?style=flat-square)](#train)
 
@@ -10,13 +10,13 @@
 
 ## Overview
 
-ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to reconstruct images from partially received tokens.
+ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to reconstruct images from partially received tokens. APIR revises missing indices across rounds by combining successive ETR predictions.
 
 ![ROBUST-TokCom architecture](assets/fig3.png)
 
 ## Results
 
-### Source reconstruction versus bpp
+### Fig. 7. Source reconstruction versus bpp
 
 <table>
   <tr><th width="50%">ImageNet</th><th width="50%">Kodak</th></tr>
@@ -36,11 +36,11 @@ ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to
 
 Three source rates, with and without DA, compared with BPG and learned compression.
 
-### Semantic representation and iterative recovery
+### Fig. 8. Received-code entropy and recovery gaps
 
 ![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
 
-### Recovery performance
+### Fig. 9. Recovery performance
 
 <table>
   <tr>
@@ -55,7 +55,7 @@ Three source rates, with and without DA, compared with BPG and learned compressi
 
 Top: **w/o ETR**, **ETR (frozen tokenizer)** and **ETR (joint fine-tuning)** on Kodak; both ETR configurations use five-round fixed-decision recovery. Bottom: 1, 3 and 5 recovery iterations for the same Ours model jointly fine-tuned with mixed erasure rates, evaluated independently on Kodak and ImageNet at 20%, 40% and 60% erasure rates with matched initial masks.
 
-### Iterative recovery policies
+### Fig. 11. Iterative recovery policies
 
 <table>
   <tr>
@@ -79,7 +79,7 @@ Download all three files for the same stage (Google Drive access required).
 | Joint | ETR | [etr.pth](https://drive.google.com/file/d/1ic0NJVD9mDJTGRmtUBMZkPtgkdGF89iC/view?usp=drive_link) |
 | Joint | Pair configuration | [pair.json](https://drive.google.com/file/d/1CD-jTapbTPzcjzKmQs58AZJ39ymxDbM4/view?usp=drive_link) |
 
-Both use **256 × 256 images**, **16 × 16 tokens** and a **1024-entry codebook**: **0.0390625 bpp** index payload. Keep files from the same stage together.
+Both use **256 × 256 images**, **16 × 16 tokens** and a **1024-entry codebook**: **0.0391 bpp** index payload. Keep files from the same stage together.
 
 ## Quick start
 
@@ -133,7 +133,15 @@ Use a new output directory for each run.
 
 ### Train
 
-**Joint training code is included.** Start from the stage-wise checkpoints to optimize DGDR and ETR together.
+The paper uses three training stages.
+
+| Stage | Parameters updated | Data and learning rate |
+|---|---|---|
+| 1. Source-only training (Fig. 7) | Image encoder, quantizer, codebook, and image decoder | One ImageNet epoch per grid, batch size 8. The learning rate rises to `1e-6` over 1,000 updates and then decays to `1e-7`. |
+| 2. ETR-only training | ETR, with the 16 × 16 DGDR codec frozen at the initialization used in the source-only experiment | Two ImageNet epochs, batch size 48. The learning rate rises to `1.875e-4` in the first epoch and decays to `1e-4` in the second. |
+| 3. Joint fine-tuning | ETR and the full image codec, initialized from the stage-wise pair | Two epochs on a fixed subset of 50,000 ImageNet images, 8 images per optimizer update. Fixed learning rates are `2.5e-5` for ETR, `1e-7` for the encoder, quantization projection and codebook, and `1e-8` for the image decoder. |
+
+The stage-wise checkpoints contain the frozen codec and the trained ETR from Stage 2. The training command below runs Stage 3 from this pair. Each training batch uses one erasure rate sampled uniformly from 40%, 60%, and 80%. APIR is used at inference.
 Create `path/to/imagenet_train.txt` with one image path per line, then run:
 
 ~~~bash
@@ -152,9 +160,6 @@ Use `--max-steps 1` for a quick training check. A full run ends with `TRAINING_C
 <details>
 <summary>Training settings and code checks</summary>
 
-- Budget: 50,000 ImageNet images, 2 epochs, 12,500 optimizer updates.
-- Learning rates: ETR `2.5e-5`, source encoder/quantizer `1e-7`, source decoder `1e-8`.
-- Training: one recovery pass with 40/60/80% token erasure; APIR is an inference option.
 - Image-list paths may be absolute or relative to the list. Keep the same image list when comparing training runs.
 - Add `--audit-only` to check gradients and train/test alignment before training.
 
