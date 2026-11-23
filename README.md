@@ -133,16 +133,7 @@ Use a new output directory for each run.
 
 ### Train
 
-The paper uses three training stages.
-
-| Stage | Parameters updated | Data and learning rate |
-|---|---|---|
-| 1. Source-only training (Fig. 7) | Image encoder, quantizer, codebook, and image decoder | One epoch per grid on the ImageNet training set, batch size 8. The learning rate rises to `1e-6` over 1,000 updates and then decays to `1e-7`. |
-| 2. ETR-only training | ETR, with the 16 × 16 DGDR codec frozen at the initialization used in the source-only experiment | Two epochs on the ImageNet training set, batch size 48. The learning rate rises to `1.875e-4` in the first epoch and decays to `1e-4` in the second. |
-| 3. Joint fine-tuning | ETR and the full image codec, initialized from the stage-wise pair | Two epochs on a fixed subset of 50,000 images from the ImageNet training set, 8 images per optimizer update. Fixed learning rates are `2.5e-5` for ETR, `1e-7` for the encoder, quantization projection and codebook, and `1e-8` for the image decoder. |
-
-The stage-wise checkpoints contain the frozen codec and the trained ETR from Stage 2. The training command below runs Stage 3 from this pair. Each training batch uses one erasure rate sampled uniformly from 40%, 60%, and 80%. APIR is used at inference.
-Create `path/to/imagenet_train.txt` with one image path per line, then run:
+To fine-tune the stage-wise checkpoints, list one ImageNet training image path per line in `path/to/imagenet_train.txt` and run:
 
 ~~~bash
 python -m train.joint \
