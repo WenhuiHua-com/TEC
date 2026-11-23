@@ -12,59 +12,14 @@
 
 ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to reconstruct images from partially received tokens. APIR revises missing indices across rounds by combining successive ETR predictions.
 
-![ROBUST-TokCom architecture](assets/fig3.png)
-
 ## Results
 
-### Fig. 7. Source reconstruction versus bpp
+The paper reports the following comparisons:
 
-<table>
-  <tr><th width="50%">ImageNet</th><th width="50%">Kodak</th></tr>
-  <tr>
-    <td><img src="assets/fig8a.png" width="100%" alt="ImageNet LPIPS versus bpp"></td>
-    <td><img src="assets/fig8d.png" width="100%" alt="Kodak LPIPS versus bpp"></td>
-  </tr>
-  <tr>
-    <td><img src="assets/fig8b.png" width="100%" alt="ImageNet DISTS versus bpp"></td>
-    <td><img src="assets/fig8e.png" width="100%" alt="Kodak DISTS versus bpp"></td>
-  </tr>
-  <tr>
-    <td><img src="assets/fig8c.png" width="100%" alt="ImageNet CLIP-I versus bpp"></td>
-    <td><img src="assets/fig8f.png" width="100%" alt="Kodak CLIP-I versus bpp"></td>
-  </tr>
-</table>
-
-The curves compare DGDR with and without DA against BPG and three learned codecs on 5,000 ImageNet validation images (five per class) and all 24 Kodak images.
-
-### Fig. 8. Received-code entropy and recovery gaps
-
-![Received-code entropy and ImageNet5000 relative recovery gaps](assets/imagenet5000_entropy_relative_gaps.png)
-
-### Fig. 9. Recovery performance
-
-<table>
-  <tr>
-    <td width="50%" align="center"><b>DISTS ↓</b><br><img src="assets/fig9a.png" width="100%" alt="Kodak recovery DISTS by configuration"></td>
-    <td width="50%" align="center"><b>CLIP-I ↑</b><br><img src="assets/fig9b.png" width="100%" alt="Kodak recovery CLIP-I by configuration"></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/fig9c.png" width="100%" alt="DISTS versus ETR iterations"></td>
-    <td align="center"><img src="assets/fig9d.png" width="100%" alt="CLIP-I versus ETR iterations"></td>
-  </tr>
-</table>
-
-Top: **w/o ETR**, **ETR (frozen tokenizer)** and **ETR (joint fine-tuning)** on Kodak; both ETR configurations use five-round fixed-decision recovery. Bottom: 1, 3 and 5 recovery iterations for the same Ours model jointly fine-tuned with mixed erasure rates, evaluated independently on Kodak and ImageNet at 20%, 40% and 60% erasure rates with matched initial masks.
-
-### Fig. 11. Iterative recovery policies
-
-<table>
-  <tr>
-    <td width="50%" align="center"><b>DISTS ↓</b><br><img src="assets/fig11a.png" width="100%" alt="Recovery DISTS"></td>
-    <td width="50%" align="center"><b>CLIP-I ↑</b><br><img src="assets/fig11b.png" width="100%" alt="Recovery CLIP-I"></td>
-  </tr>
-</table>
-
-Fixed-decision recovery versus APIR on Kodak, using matched jointly fine-tuned tokenizer–ETR pairs and five recovery iterations.
+- Fig. 7 compares source reconstruction with and without DA against BPG and three learned codecs on 5,000 ImageNet validation images (five per class) and all 24 Kodak images.
+- Fig. 8 reports received-code entropy and relative recovery gaps.
+- Fig. 9 compares the tokenizer alone, ETR with a frozen tokenizer, and joint fine-tuning on Kodak using five fixed-decision rounds for both ETR variants. It also compares one, three, and five recovery rounds on Kodak and ImageNet at 20%, 40%, and 60% erasure with matched initial masks.
+- Fig. 11 compares fixed decisions with APIR over five recovery rounds on Kodak using the same jointly fine-tuned tokenizer–ETR pairs.
 
 ## Checkpoints
 
