@@ -34,7 +34,7 @@ ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to
   </tr>
 </table>
 
-Three source rates, with and without DA, compared with BPG and learned compression.
+The curves compare DGDR with and without DA against BPG and three learned codecs on 5,000 ImageNet validation images (five per class) and all 24 Kodak images.
 
 ### Fig. 8. Received-code entropy and recovery gaps
 
