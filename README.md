@@ -4,7 +4,7 @@
 
 [![Weights](https://img.shields.io/badge/Weights-Google_Drive-4285F4?style=flat-square)](https://drive.google.com/drive/folders/1UmOHvqfe3PFR9Ef1eBnTdRfJkUJeZgDv) [![Code](https://img.shields.io/badge/Code-PyTorch-EE4C2C?style=flat-square)](#quick-start) [![Training](https://img.shields.io/badge/Training-Joint_optimization-6554C0?style=flat-square)](#train)
 
-[Overview](#overview) · [Results](#results) · [Checkpoints](#checkpoints) · [Test](#test) · [Train](#train)
+[Overview](#overview) · [Checkpoints](#checkpoints) · [Test](#test) · [Train](#train)
 
 </div>
 
@@ -12,14 +12,7 @@
 
 ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to reconstruct images from partially received tokens. APIR revises missing indices across rounds by combining successive ETR predictions.
 
-## Results
-
-The paper reports the following comparisons:
-
-- Fig. 7 compares source reconstruction with and without DA against BPG and three learned codecs on 5,000 ImageNet validation images (five per class) and all 24 Kodak images.
-- Fig. 8 reports received-code entropy and relative recovery gaps.
-- Fig. 9 compares the tokenizer alone, ETR with a frozen tokenizer, and joint fine-tuning on Kodak using five fixed-decision rounds for both ETR variants. It also compares one, three, and five recovery rounds on Kodak and ImageNet at 20%, 40%, and 60% erasure with matched initial masks.
-- Fig. 11 compares fixed decisions with APIR over five recovery rounds on Kodak using the same jointly fine-tuned tokenizer–ETR pairs.
+![ROBUST-TokCom architecture](assets/fig3.png)
 
 ## Checkpoints
 
