@@ -1,18 +1,18 @@
 <div align="center">
 
-# ROBUST-TokCom: Recovery-Guided Image Token Coding over Packet Erasure Channels
+# Token Erasure Coding for Semantic Communication of Images (TEC)
 
 [![Weights](https://img.shields.io/badge/Weights-Google_Drive-4285F4?style=flat-square)](https://drive.google.com/drive/folders/1UmOHvqfe3PFR9Ef1eBnTdRfJkUJeZgDv) [![Code](https://img.shields.io/badge/Code-PyTorch-EE4C2C?style=flat-square)](#quick-start) [![Training](https://img.shields.io/badge/Training-Joint_optimization-6554C0?style=flat-square)](#train)
 
-[Overview](#overview) · [Checkpoints](#checkpoints) · [Test](#test) · [Train](#train)
+[Overview](#overview) · [Checkpoints](#checkpoints) · [Test](#test) · [Train](#train) · [Underwater experiment](#underwater-acoustic-experiment)
 
 </div>
 
 ## Overview
 
-ROBUST-TokCom combines a **DGDR image tokenizer** with **ETR token recovery** to reconstruct images from partially received tokens. APIR revises missing indices across rounds by combining successive ETR predictions.
+TEC uses **distribution-guided discrete representation (DGDR)** for image tokenization and **erasure-aware token recovery (ETR)** to predict missing indices. DGDR training combines a **codeword distribution prior (CDP)** with **detail augmentation (DA)**. At inference, **adaptive probabilistic iterative recovery (APIR)** combines successive ETR predictions to revise provisional indices.
 
-![ROBUST-TokCom architecture](assets/fig3.png)
+![TEC architecture](assets/fig3.png)
 
 ## Checkpoints
 
@@ -27,7 +27,7 @@ Download all three files for the same stage (Google Drive access required).
 | Joint | ETR | [etr.pth](https://drive.google.com/file/d/1ic0NJVD9mDJTGRmtUBMZkPtgkdGF89iC/view?usp=drive_link) |
 | Joint | Pair configuration | [pair.json](https://drive.google.com/file/d/1CD-jTapbTPzcjzKmQs58AZJ39ymxDbM4/view?usp=drive_link) |
 
-Both use **256 × 256 images**, **16 × 16 tokens** and a **1024-entry codebook**: **0.0391 bpp** index payload. Keep files from the same stage together.
+The stage-wise weights correspond to **Stage 2 (contextual recovery alignment)**, and the joint weights correspond to **Stage 3 (recovery-guided boundary refinement)**. Both use **256 × 256 images**, **16 × 16 tokens** and a **1024-entry codebook** for an index payload of **0.0391 bpp**. Keep files from the same stage together.
 
 ## Quick start
 
@@ -61,7 +61,7 @@ Add `--limit 1` for a quick check. To test stage-wise recovery, use the three st
 <details>
 <summary>Evaluation settings and saved files</summary>
 
-Recovery uses five iterations. The reported bpp counts token payload; CLIP-I measures image–image similarity.
+The `classic` policy runs the paper’s **fixed-decision recovery** baseline, and `apir` runs **APIR**. Both use five recovery rounds. The reported bpp counts token payload. CLIP-I measures image–image similarity.
 
 ~~~text
 path/to/results/
@@ -107,6 +107,31 @@ python -m unittest test.test_recovery test.test_training test.test_metrics
 ~~~
 
 </details>
+
+## Underwater acoustic experiment
+
+Reproduce **DGDR + APIR** with three recovery rounds on the fixed 1,000-image ImageNet validation cohort. Use the joint checkpoint pair above, the validation images in their ImageNet class folders, and the [pinned ResNet-50 weights](https://download.pytorch.org/models/resnet50-0676ba61.pth). Put NOF1 records 003 and 008–017 in one folder. [FFI Watermark download](https://www.ffi.no/en/research/watermark)
+
+Run the encoder and scorer with the repository's Python environment and SciPy. Run the channel replay and latency summary in MATLAB with Signal Processing Toolbox. Run the commands below in order from the repository root.
+
+```sh
+python -m test.evaluate watermark encode --data path/to/imagenet/val --weights path/to/joint --out tx.mat
+```
+
+```matlab
+addpath('experiments/watermark')
+replay_dgdr('tx.mat', 'path/to/NOF1', 'rx.mat')
+```
+
+```sh
+python -m test.evaluate watermark score --received rx.mat --weights path/to/joint --classifier path/to/resnet50-0676ba61.pth --out scores.csv
+```
+
+```matlab
+summarize_dgdr('scores.csv', 'watermark_results')
+```
+
+The output tables give Top-5 from −6 to 21 dB and mean and median end-to-end latency at 12 dB. The score denominator includes every input image. Codec and modem times are measured on the machine running each stage. For a smoke test, pass `--ids 0 101 202` to the encoder.
 
 ## Acknowledgements
 

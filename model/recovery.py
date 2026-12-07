@@ -42,14 +42,10 @@ def recover_classic(model,indices,num_erased,num_iter=5,choice_temperature=4.5):
 
 def recover_apir(model, erased_indices, num_erased, num_iter=5,
                                 eta=0.5, temperature=1.0):
-    """Fixed-parameter APIR used to test a minimal paper formulation.
+    """Adaptive probabilistic iterative recovery (APIR).
 
-    The procedure retains the three mechanisms that distinguish APIR from
-    fixed-decision recovery: soft beliefs over every initially erased position, provisional
-    context that never becomes a fixed decoder decision, and one final MAP
-    decision.  It deliberately removes AFEIR's adaptive temperature and
-    stochastic exploration so that the whole rule is specified by fixed
-    ``eta`` and ``temperature``.
+    High-confidence predictions enter the context provisionally. Geometric
+    fusion updates all initially erased positions until the final MAP decision.
 
     Args:
         model: ETR exposing predict_missing_tokens / mask_token_label /

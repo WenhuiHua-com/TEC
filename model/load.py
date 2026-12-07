@@ -31,7 +31,7 @@ def sha256(path):
 
 def verify_pair(tokenizer_path, etr_path, manifest):
     if manifest.get("format") != "robust_tokcom16_inference_v1":
-        raise ValueError("Expected a ROBUST-TokCom 16x16 release manifest")
+        raise ValueError("Expected a TEC 16x16 release manifest")
     if (manifest.get("grid"), manifest.get("codebook_size"), manifest.get("image_size")) != (16, 1024, 256):
         raise ValueError("This release supports only grid=16, K=1024 and image_size=256")
     release_id = manifest.get("release_id")
